@@ -1,4 +1,4 @@
-# Unreleased
+# 0.3.0
 
 - [Removed] The chat whisper sent to the players when a Tag Team starts.
 - [Fixed] Adversary criticals trigger again on Daggerheart 2.12 (the system no longer reports them on the chat message).
