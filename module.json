@@ -55,7 +55,7 @@
     }
   ],
   "url": "https://github.com/brunocalado/daggerheart-critical",
-  "manifest": "https://raw.githubusercontent.com/brunocalado/daggerheart-critical/refs/heads/main/module.json",
-  "download": "https://codeload.github.com/brunocalado/daggerheart-critical/zip/main",
+  "manifest": "https://github.com/brunocalado/daggerheart-critical/releases/latest/download/module.json",
+  "download": "https://github.com/brunocalado/daggerheart-critical/releases/latest/download/module.zip",
   "flags": {}
 }
