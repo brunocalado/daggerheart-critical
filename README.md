@@ -2,7 +2,7 @@
 
 ## for Daggerheart
 
-Don't let a massive success be just another line of text. **Critical** transforms your Daggerheart sessions with visceral screen effects and cinematic audio. Feel the weight of every Hope & Fear match and every Adversary crit.
+When the Hope and Fear dice match, or an adversary rolls a critical on the d20, Critical plays a full-screen moment for everyone at the table: a title across the screen, a sound, and an effect such as a screen shake, shattering glass or confetti. With Dice So Nice, the effect waits until the dice stop rolling.
 
 <p align="center"><img width="900" src="docs/preview.webp" alt="Critical"></p>
 
@@ -12,25 +12,43 @@ Watch a video demo: [Youtube](https://youtu.be/y5GEFZrrJ58)
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-Donate-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/mestredigital) [![More Modules](https://img.shields.io/badge/Foundry%20VTT-More%20Modules-red?style=for-the-badge&logo=gamepad)](https://mestredigital.online/pages/projetos-en)
 
+## What triggers an effect
 
-## Make Every Critical Legendary
+- A player character's critical: the Hope and Fear dice show the same number. You can limit it to action rolls, reaction rolls, or both.
+- An adversary's critical on the d20, using that adversary's own critical threshold. Reactions need a natural 20.
+- An adversary's fumble, a natural 1 on the d20.
+- A character leveling up. Only the player of that character sees it.
+- The start of a Tag Team.
 
-### ✨ Features
+The default setup covers player and adversary criticals, with a heroic fanfare for the players and a tense sting for the adversaries. Fumbles, level ups and Tag Teams are off until you add a configuration for them.
 
-*   **Visual Impact:** From shattering glass to pulsing energy borders, the screen reacts to the drama of the dice.
-*   **Dynamic Audio:** Heroic fanfares for players and terrifying stings for the GM.
-*   **Smart Triggers:** Automatically detects Duality Dice matches (Players) and d20 crits (GM).
-*   **Level Up Celebrations:** Trigger animations when player characters gain a level.
-*   **Total Customization:** Change animations, sounds, colors, and fonts to match your table's vibe.
-*   **Per-Player Settings:** Tailor the experience so every player feels unique.
+## What you can change
 
-## 🚀 Installation
+Each configuration applies to all players or to one player, or to all adversaries or to one adversary, so a player can have a critical of their own and a boss can have a different one from the rest. In each configuration you set:
 
-Install via the Foundry VTT Module browser or use this manifest link:
+- The text that crosses the screen, or an image or video in its place. The text has 14 fonts to choose from, with size, letter spacing, and the option of using the player's color.
+- An extra piece of art, with its size, position and duration.
+- The screen effect: shake, shattering glass, a colored border, a pulse, or confetti, each with its own intensity and duration.
+- The sound and its volume.
+
+## How to set it up
+
+1. Open **Game Settings**, then **Configure Settings**, and find Critical in the module list. Only the GM can open it.
+2. Click **Configure Criticals**.
+3. Click **Add Configuration**, choose Player Character or Adversary, and pick who it is for. For a single adversary, drag the adversary from the Actors tab onto the configuration.
+4. Choose the **Trigger Type**: Action and Reaction, Only Action or Only Reaction, Fumble for adversaries, Level Up or Tag Team Open for player characters.
+5. Use the buttons on the row to set the text, the effect, the sound and the art. The preview button plays it on your screen.
+6. Click **Save Changes**.
+
+## Installation
+
+Install it from the Foundry VTT module browser, or use this manifest link:
 
 ```js
-https://raw.githubusercontent.com/brunocalado/daggerheart-critical/refs/heads/main/module.json
+https://github.com/brunocalado/daggerheart-critical/releases/latest/download/module.json
 ```
+
+It needs Foundry VTT v14 and the Daggerheart system 2.12.4 or later. Dice So Nice is recommended but not required.
 
 ## ⚖️ Credits & License
 
@@ -51,7 +69,6 @@ https://raw.githubusercontent.com/brunocalado/daggerheart-critical/refs/heads/ma
 | 💀 [**Adversary Manager**](https://github.com/brunocalado/daggerheart-advmanager) | Scale adversaries instantly and build balanced encounters. |
 | 🖼️ [**Art Mapper**](https://github.com/brunocalado/dh-assets) | Automatically assigns artwork to system compendiums, actors, tokens, and custom module content — keeping your visuals organized and up to date. |
 | 🐉 [**Colossus**](https://github.com/brunocalado/dh-colossus) | Manage massive multi-part boss encounters with independent HP per part and a single shared stress pool. |
-| 📦 [**Containers**](https://github.com/brunocalado/dh-containers) | Group inventory items into collapsible containers — pouches, chests, backpacks — to declutter character sheets. |
 | 💥 [**Critical**](https://github.com/brunocalado/daggerheart-critical) | Animated criticals. |
 | 💠 [**Custom Stat Tracker**](https://github.com/brunocalado/dh-new-stat-tracker) | Add custom trackers to actors. |
 | ☠️ [**Death Moves**](https://github.com/brunocalado/daggerheart-death-moves) | Enhances the Death Move moment with a dramatic interface and full automation. |
@@ -60,6 +77,7 @@ https://raw.githubusercontent.com/brunocalado/daggerheart-critical/refs/heads/ma
 | 😱 [**Fear Tracker**](https://github.com/brunocalado/daggerheart-fear-tracker) | Adds an animated slider bar with configurable fear tokens to the UI. |
 | 🧟 [**Horde**](https://github.com/brunocalado/dh-horde) | Explode single horde tokens into dozens of individual tokens and manage their movement and stats automatically. |
 | 🎁 [**Mystery Box**](https://github.com/brunocalado/dh-mystery-box) | Introduces mystery box mechanics for random loot and surprises. |
+| 📝 [**Nice Sheets**](https://github.com/brunocalado/dh-nice-sheets) | An alternative character sheet with a resource sidebar, ranked trait plaques, and the character's art filling the background. |
 | ⚡ [**Quick Actions**](https://github.com/brunocalado/daggerheart-quickactions) | Quick access to common mechanics like Falling Damage, Downtime, etc. |
 | 📜 [**Quick Rules**](https://github.com/brunocalado/daggerheart-quickrules) | Fast and accessible reference guide for the core rules. |
 | 🤖 [**Resource Macros**](https://github.com/brunocalado/daggerheart-fear-macros) | Automatically executes macros when the Fear, Hope, Stress, HP, or Armor resources change. |
