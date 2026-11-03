@@ -1,6 +1,6 @@
 # Unreleased
 
-- [Fixed] The Tag Team whisper now tells players to roll in the Tag Team window instead of the character sheet.
+- [Removed] The chat whisper sent to the players when a Tag Team starts.
 - [Fixed] Adversary criticals trigger again on Daggerheart 2.12 (the system no longer reports them on the chat message).
 - [Breaking][Changed] Requires Daggerheart 2.12.4 or later.
 
