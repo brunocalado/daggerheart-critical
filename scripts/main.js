@@ -779,7 +779,10 @@ async function sendTagTeamWhispers(members) {
 
     logDebug("Target users for whisper:", targetUsers.map(u => ({ id: u.id, name: u.name })));
 
-    // Send whisper to each target user
+    // Send whisper to each target user. The text points to the Tag Team window because since
+    // Daggerheart 2.12 the rolls are made there; a roll from the character sheet does not count.
+    // The whisper stays even though the system opens that window for everyone by default: with
+    // "open for all players" off it is the only cue a player gets.
     for (const user of targetUsers) {
         try {
             const message = await ChatMessage.create({
@@ -822,7 +825,7 @@ async function sendTagTeamWhispers(members) {
                     text-align: center;
                     padding: 10px 0;
                 ">
-                    Make a roll from your character sheet now!
+                    Make your roll in the Tag Team window. If it isn't open, open it from the party sheet.
                 </div>
             </div>
             `,
