@@ -1,3 +1,8 @@
+# Unreleased
+
+- [Fixed] Adversary criticals trigger again on Daggerheart 2.12 (the system no longer reports them on the chat message).
+- [Breaking][Changed] Requires Daggerheart 2.12.4 or later.
+
 # 0.2.2
 
 - Fixed for Daggerheart system 2.10: the trigger type (action/reaction) is read from the roll's new action type field again, so "Only Action" and "Only Reaction" configurations work.

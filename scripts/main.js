@@ -168,7 +168,7 @@ Hooks.on("createChatMessage", (message) => {
     if (!dhRoll) return;
 
     // Detect critical hits
-    if (dhRoll.isCritical === true) {
+    if (isCriticalMessage(message, dhRoll)) {
         logDebug("Critical confirmed!");
         const type = detectCritType(message, dhRoll);
 
@@ -181,7 +181,7 @@ Hooks.on("createChatMessage", (message) => {
     }
     
     // Detect fumbles (adversary rolls 1 on d20)
-    if (message.type === "adversaryRoll" && dhRoll.isCritical === false) {
+    if (message.type === "adversaryRoll" && !isCriticalMessage(message, dhRoll)) {
         const diceTotal = dhRoll.dice?.[0]?.total;
         if (diceTotal === 1) {
             logDebug("Fumble detected!");
@@ -225,12 +225,29 @@ Hooks.on("diceSoNiceRollComplete", (messageId) => {
         }
     } else {
         // Critical validation
-        if (dhRoll.isCritical) {
+        if (isCriticalMessage(message, dhRoll)) {
             logDebug("DSN complete — triggering critical effect for message", messageId);
             triggerCriticalEffect(message, pending.type, pending.triggerType);
         }
     }
 });
+
+/**
+ * Daggerheart 2.12 stores adversary rolls without criticalThreshold in the roll data,
+ * so D20Roll#isCritical is always false on the chat message. Recompute it from the actor.
+ */
+function isAdversaryCritical(message, roll) {
+    const d20 = roll.d20?.total;
+    if (!Number.isFinite(d20)) return false;
+    if (roll.options?.actionType === "reaction") return d20 >= 20;
+    const actor = message.system?.actionActor
+        ?? ChatMessage.implementation.getSpeakerActor(message.speaker);
+    return d20 >= (actor?.system?.criticalThreshold ?? 20);
+}
+
+function isCriticalMessage(message, roll) {
+    return message.type === "adversaryRoll" ? isAdversaryCritical(message, roll) : roll.isCritical === true;
+}
 
 function detectCritType(message, rollData) {
     const rollType = message.type;
