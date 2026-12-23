@@ -6,8 +6,6 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { CritOverlay } from "./crit-overlay.js";
-
 export class CritFX {
     constructor() {
         this.layer = null;
@@ -38,24 +36,6 @@ export class CritFX {
     }
 
     initialize() {
-        // Inject CSS if not present
-        if (!document.getElementById("dh-crit-fx-styles")) {
-            const css = `
-                #dh-crit-fx-layer { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 100000; overflow: hidden; }
-                #dh-crit-fx-border { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 200000; box-sizing: border-box; border: 0px solid transparent; transition: border 0.3s ease; display: none; --cfx-border-rgb: 255, 0, 0; }
-                /* Confetti Canvas Style */
-                #celebrate-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 100000; background: transparent; }
-                .cfx-shard-realistic { position: absolute; background: rgba(220, 240, 255, 0.6); box-shadow: inset 0 0 5px rgba(255, 255, 255, 0.8), 0 0 5px rgba(0,0,0,0.2); pointer-events: none; will-change: transform; z-index: 100002; }
-                @keyframes cfx-pulse-border { 0% { box-shadow: inset 0 0 20px rgba(var(--cfx-border-rgb), 0.5); border-color: rgba(var(--cfx-border-rgb), 0.8); } 50% { box-shadow: inset 0 0 50px rgba(var(--cfx-border-rgb), 0.8); border-color: rgba(var(--cfx-border-rgb), 1); } 100% { box-shadow: inset 0 0 20px rgba(var(--cfx-border-rgb), 0.5); border-color: rgba(var(--cfx-border-rgb), 0.8); } }
-                @keyframes cfx-pulse-anim { 0% { transform: scale(1) rotate(0deg); } 50% { transform: scale(var(--cfx-pulse-scale)); } 100% { transform: scale(1) rotate(0deg); } }
-                #dh-crit-fx-border.active { display: block; animation: cfx-pulse-border 2s infinite; }
-            `;
-            const style = document.createElement("style");
-            style.id = "dh-crit-fx-styles";
-            style.textContent = css;
-            document.head.appendChild(style);
-        }
-
         // Get or Create Layer
         this.layer = document.getElementById("dh-crit-fx-layer");
         if (!this.layer) {

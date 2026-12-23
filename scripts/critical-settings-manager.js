@@ -238,13 +238,6 @@ export class CriticalSettingsManager {
             default: {}
         });
 
-        game.settings.register(MODULE_ID, "critUserOverrides", {
-            scope: "world",
-            config: false,
-            type: Object,
-            default: {}
-        });
-
         game.settings.register(MODULE_ID, SETTINGS.text, {
             scope: "world",
             config: false,

@@ -12,15 +12,6 @@ import { CriticalSettingsManager } from "./critical-settings-manager.js";
 import { registerTriggers } from "./triggers.js";
 
 Hooks.once("init", () => {
-    // Register Handlebars helpers
-    Handlebars.registerHelper("eq", function(a, b) {
-        return a === b;
-    });
-
-    Handlebars.registerHelper("ne", function(a, b) {
-        return a !== b;
-    });
-
     // Pre-load overlay template to avoid async fetch on first render
     foundry.applications.handlebars.loadTemplates([`modules/${MODULE_ID}/templates/crit-splash.hbs`]);
 
@@ -38,5 +29,6 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", async () => {
     registerTriggers();
-    await CriticalSettingsManager.initializeDefaults();
+    // Writes world settings, so one GM client does it for everyone.
+    if (game.user.isActiveGM) await CriticalSettingsManager.initializeDefaults();
 });
