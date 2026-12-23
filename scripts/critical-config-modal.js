@@ -1,3 +1,12 @@
+/*!
+ * Daggerheart: Critical
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+import { MODULE_ID, SETTINGS } from "./constants.js";
 import { CriticalSettingsManager } from "./critical-settings-manager.js";
 import { CriticalConfiguration } from "./critical-data-model.js";
 import { ConfigurationValidator } from "./critical-validator.js";
@@ -9,7 +18,6 @@ import { CritOverlay } from "./crit-overlay.js";
 import { CritFX } from "./crit-fx.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-const MODULE_ID = "daggerheart-critical";
 
 /**
  * Critical Configuration Modal
@@ -35,7 +43,7 @@ export class CriticalConfigurationModal extends HandlebarsApplicationMixin(Appli
     static get PARTS() {
         return {
             content: {
-                template: "modules/daggerheart-critical/templates/critical-config-modal.hbs"
+                template: `modules/${MODULE_ID}/templates/critical-config-modal.hbs`
             }
         };
     }
@@ -428,22 +436,21 @@ export class CriticalConfigurationModal extends HandlebarsApplicationMixin(Appli
      * @param {CriticalConfiguration} config
      */
     async previewConfiguration(config) {
-        const MODULE_ID = "daggerheart-critical";
         
         // Determine type based on configuration
         const type = config.type === "Player Character" ? "duality" : "adversary";
         const userColor = game.user.color?.toString() || "#ffffff";
 
         // Get config-specific settings
-        const configSettings = game.settings.get(MODULE_ID, "critConfigSettings");
+        const configSettings = game.settings.get(MODULE_ID, SETTINGS.entrySettings);
         const entrySettings = configSettings[config.id] || {};
 
         // Fallback to global settings if no config-specific settings
         const configKey = type === "duality" ? "pc" : "adversary";
-        const globalTextSettings = game.settings.get(MODULE_ID, "critTextSettings");
-        const globalFxSettings = game.settings.get(MODULE_ID, "critFXSettings");
-        const globalSoundSettings = game.settings.get(MODULE_ID, "critSoundSettings");
-        const globalArtSettings = game.settings.get(MODULE_ID, "critArtSettings");
+        const globalTextSettings = game.settings.get(MODULE_ID, SETTINGS.text);
+        const globalFxSettings = game.settings.get(MODULE_ID, SETTINGS.fx);
+        const globalSoundSettings = game.settings.get(MODULE_ID, SETTINGS.sound);
+        const globalArtSettings = game.settings.get(MODULE_ID, SETTINGS.art);
 
         const textConfig = entrySettings.text || globalTextSettings[configKey] || null;
         const fxConfig = entrySettings.fx || globalFxSettings[configKey];

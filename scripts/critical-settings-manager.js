@@ -1,7 +1,13 @@
-import { CriticalConfiguration } from "./critical-data-model.js";
+/*!
+ * Daggerheart: Critical
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
 
-const MODULE_ID = "daggerheart-critical";
-const SETTINGS_KEY = "criticalConfigurations";
+import { MODULE_ID, SETTINGS } from "./constants.js";
+import { CriticalConfiguration } from "./critical-data-model.js";
 
 // Static names for default entries
 const DEFAULT_PC_NAME = "Default Player Character";
@@ -18,7 +24,7 @@ export class CriticalSettingsManager {
      */
     static getConfigurations() {
         try {
-            const data = game.settings.get(MODULE_ID, SETTINGS_KEY) || [];
+            const data = game.settings.get(MODULE_ID, SETTINGS.configurations) || [];
             return data.map(d => CriticalConfiguration.fromJSON(d));
         } catch (error) {
             console.error("Failed to load configurations:", error);
@@ -35,7 +41,7 @@ export class CriticalSettingsManager {
     static async saveConfigurations(configs) {
         try {
             const data = configs.map(c => c.toJSON());
-            await game.settings.set(MODULE_ID, SETTINGS_KEY, data);
+            await game.settings.set(MODULE_ID, SETTINGS.configurations, data);
         } catch (error) {
             console.error("Failed to save configurations:", error);
             ui.notifications.error("Failed to save configuration");
@@ -147,7 +153,7 @@ export class CriticalSettingsManager {
      * @returns {Promise<void>}
      */
     static async migrateGlobalSettingsToDefault(configId, globalKey) {
-        const allSettings = game.settings.get(MODULE_ID, "critConfigSettings");
+        const allSettings = game.settings.get(MODULE_ID, SETTINGS.entrySettings);
         
         // Skip if already migrated
         if (allSettings[configId]) {
@@ -155,10 +161,10 @@ export class CriticalSettingsManager {
         }
         
         // Get global settings
-        const textSettings = game.settings.get(MODULE_ID, "critTextSettings");
-        const fxSettings = game.settings.get(MODULE_ID, "critFXSettings");
-        const soundSettings = game.settings.get(MODULE_ID, "critSoundSettings");
-        const artSettings = game.settings.get(MODULE_ID, "critArtSettings");
+        const textSettings = game.settings.get(MODULE_ID, SETTINGS.text);
+        const fxSettings = game.settings.get(MODULE_ID, SETTINGS.fx);
+        const soundSettings = game.settings.get(MODULE_ID, SETTINGS.sound);
+        const artSettings = game.settings.get(MODULE_ID, SETTINGS.art);
         
         // Determine sound key (duality for pc, adversary for adversary)
         const soundKey = globalKey === "pc" ? "duality" : "adversary";
@@ -171,26 +177,106 @@ export class CriticalSettingsManager {
             art: artSettings[globalKey] || null
         };
         
-        await game.settings.set(MODULE_ID, "critConfigSettings", allSettings);
+        await game.settings.set(MODULE_ID, SETTINGS.entrySettings, allSettings);
     }
 
-    /**
-     * Registers the settings key with Foundry
-     */
+    /** Registers the module's settings with Foundry. */
     static registerSettings() {
-        game.settings.register(MODULE_ID, SETTINGS_KEY, {
+        game.settings.register(MODULE_ID, SETTINGS.configurations, {
             scope: "world",
             config: false,
             type: Array,
             default: []
         });
 
-        // Register per-configuration settings storage
-        game.settings.register(MODULE_ID, "critConfigSettings", {
+        game.settings.register(MODULE_ID, SETTINGS.entrySettings, {
             scope: "world",
             config: false,
             type: Object,
             default: {}
+        });
+
+        game.settings.register(MODULE_ID, SETTINGS.sound, {
+            scope: "world",
+            config: false,
+            type: Object,
+            default: {
+                duality: {
+                    enabled: true,
+                    soundPath: `modules/${MODULE_ID}/assets/sfx/pc-orchestral-win.mp3`
+                },
+                adversary: {
+                    enabled: true,
+                    soundPath: `modules/${MODULE_ID}/assets/sfx/adv-critical-tension-impact.mp3`
+                }
+            }
+        });
+
+        game.settings.register(MODULE_ID, SETTINGS.debug, {
+            name: "Enable Debug Mode",
+            hint: "Prints debug info to console (F12).",
+            scope: "world",
+            config: true,
+            type: Boolean,
+            default: false
+        });
+
+        game.settings.register(MODULE_ID, SETTINGS.fx, {
+            scope: "world",
+            config: false,
+            type: Object,
+            default: {
+                pc: { type: "none", options: {} },
+                adversary: { type: "none", options: {} }
+            }
+        });
+
+        game.settings.register(MODULE_ID, SETTINGS.art, {
+            scope: "world",
+            config: false,
+            type: Object,
+            default: {}
+        });
+
+        game.settings.register(MODULE_ID, "critUserOverrides", {
+            scope: "world",
+            config: false,
+            type: Object,
+            default: {}
+        });
+
+        game.settings.register(MODULE_ID, SETTINGS.text, {
+            scope: "world",
+            config: false,
+            type: Object,
+            default: {
+                pc: {
+                    content: "CRITICAL!",
+                    fontFamily: "Bangers",
+                    fontSize: "large",
+                    letterSpacing: "wide",
+                    color: "#ffcc00",
+                    backgroundColor: "#000000",
+                    fill: "none",
+                    usePlayerColor: false,
+                    useImage: false,
+                    imagePath: "",
+                    imageSize: "large"
+                },
+                adversary: {
+                    content: "CRITICAL!",
+                    fontFamily: "Bangers",
+                    fontSize: "large",
+                    letterSpacing: "wide",
+                    color: "#ff0000",
+                    backgroundColor: "#000000",
+                    fill: "none",
+                    usePlayerColor: false,
+                    useImage: false,
+                    imagePath: "",
+                    imageSize: "large"
+                }
+            }
         });
     }
 
@@ -201,7 +287,7 @@ export class CriticalSettingsManager {
      * @returns {Object}
      */
     static getConfigSettings(configId, settingType) {
-        const allSettings = game.settings.get(MODULE_ID, "critConfigSettings");
+        const allSettings = game.settings.get(MODULE_ID, SETTINGS.entrySettings);
         return allSettings[configId]?.[settingType] || null;
     }
 
@@ -213,7 +299,7 @@ export class CriticalSettingsManager {
      * @returns {Promise<void>}
      */
     static async saveConfigSettings(configId, settingType, settings) {
-        const allSettings = game.settings.get(MODULE_ID, "critConfigSettings");
+        const allSettings = game.settings.get(MODULE_ID, SETTINGS.entrySettings);
         
         if (!allSettings[configId]) {
             allSettings[configId] = {};
@@ -221,6 +307,6 @@ export class CriticalSettingsManager {
         
         allSettings[configId][settingType] = settings;
         
-        await game.settings.set(MODULE_ID, "critConfigSettings", allSettings);
+        await game.settings.set(MODULE_ID, SETTINGS.entrySettings, allSettings);
     }
 }

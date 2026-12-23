@@ -1,3 +1,14 @@
+/*!
+ * Daggerheart: Critical
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+import { MODULE_ID, SETTINGS } from "./constants.js";
+import { logDebug } from "./helpers.js";
+
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 const FONT_SIZE_MAP = {
@@ -51,7 +62,7 @@ export class CritOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
     static get PARTS() {
         return {
             content: {
-                template: "modules/daggerheart-critical/templates/crit-splash.hbs",
+                template: `modules/${MODULE_ID}/templates/crit-splash.hbs`,
             },
         };
     }
@@ -61,7 +72,7 @@ export class CritOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
         const cssClass = (this.type === "adversary") ? "adversary-style" : "duality-style";
 
         // Load text settings
-        const textSettings = game.settings.get("daggerheart-critical", "critTextSettings");
+        const textSettings = game.settings.get(MODULE_ID, SETTINGS.text);
         const defaults = {
             pc: { content: "CRITICAL", fontFamily: "Bangers", fontSize: "large", letterSpacing: "wide", color: "#ffcc00", backgroundColor: "#000000", fill: "none", usePlayerColor: false, useImage: false, imagePath: "", imageSize: "large", duration: 0 },
             adversary: { content: "CRITICAL", fontFamily: "Bangers", fontSize: "large", letterSpacing: "wide", color: "#ff0000", backgroundColor: "#000000", fill: "none", usePlayerColor: false, useImage: false, imagePath: "", imageSize: "large", duration: 0 }
@@ -117,7 +128,7 @@ export class CritOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
                 artDuration = parseInt(this.artOverride.duration, 10) || 0;
             }
         } else {
-            const artSettings = game.settings.get("daggerheart-critical", "critArtSettings");
+            const artSettings = game.settings.get(MODULE_ID, SETTINGS.art);
             if (this.type === "adversary") {
                 // Adversary: use shared adversary art config
                 const advArt = artSettings.adversary;
@@ -174,14 +185,7 @@ export class CritOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     _onRender(context, options) {
-        // Get debug setting
-        const debugEnabled = game.settings.get("daggerheart-critical", "debugmode");
-
-        if (debugEnabled) {
-            console.log("DH-CRIT DEBUG | CritOverlay _onRender called");
-            console.log("DH-CRIT DEBUG | Context:", context);
-            console.log("DH-CRIT DEBUG | Element:", this.element);
-        }
+        logDebug("CritOverlay rendered:", context, this.element);
 
         // Fix symmetric box padding for "box" fill mode
         // Uses Canvas measureText() to get actual glyph dimensions and adjust padding
@@ -222,14 +226,12 @@ export class CritOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
                 titleEl.style.paddingTop = `${Math.round(basePadV + vertAdj)}px`;
                 titleEl.style.paddingBottom = `${Math.round(basePadV - vertAdj)}px`;
 
-                if (debugEnabled) {
-                    console.log("DH-CRIT DEBUG | Box symmetric padding:", {
-                        trailingSpace: Math.round(trailingSpace),
-                        vertAdj: Math.round(vertAdj),
-                        paddingTop: Math.round(basePadV + vertAdj),
-                        paddingBottom: Math.round(basePadV - vertAdj)
-                    });
-                }
+                logDebug("Box symmetric padding:", {
+                    trailingSpace: Math.round(trailingSpace),
+                    vertAdj: Math.round(vertAdj),
+                    paddingTop: Math.round(basePadV + vertAdj),
+                    paddingBottom: Math.round(basePadV - vertAdj)
+                });
             }
         }
 
@@ -243,17 +245,13 @@ export class CritOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
         // Use the longest configured duration
         const customDuration = Math.max(textDuration, artDuration);
 
-        if (debugEnabled) {
-            console.log("DH-CRIT DEBUG | CritOverlay: Text duration =", textDuration, "ms, Art duration =", artDuration, "ms, Final =", customDuration, "ms");
-        }
+        logDebug("CritOverlay: Text duration =", textDuration, "ms, Art duration =", artDuration, "ms, Final =", customDuration, "ms");
 
         // Set CSS variable for animation duration
         if (customDuration > 0) {
             const durationInSeconds = customDuration / 1000;
             this.element.style.setProperty('--crit-duration', `${durationInSeconds}s`);
-            if (debugEnabled) {
-                console.log("DH-CRIT DEBUG | CritOverlay: Set CSS animation duration to", durationInSeconds, "seconds");
-            }
+            logDebug("CritOverlay: Set CSS animation duration to", durationInSeconds, "seconds");
         }
 
         // Store audio context to stop it when closing
@@ -297,17 +295,13 @@ export class CritOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
 
             if (customDuration > 0) {
                 // Use custom duration - close after specified time
-                if (debugEnabled) {
-                    console.log("DH-CRIT DEBUG | CritOverlay: Using custom duration for video:", customDuration, "ms");
-                }
+                logDebug("CritOverlay: Using custom duration for video:", customDuration, "ms");
                 setTimeout(() => {
                     if (this.element) this.close();
                 }, customDuration);
             } else {
                 // Close when video ends
-                if (debugEnabled) {
-                    console.log("DH-CRIT DEBUG | CritOverlay: Using video end event");
-                }
+                logDebug("CritOverlay: Using video end event");
                 videoElement.onended = () => {
                     this.close();
                 };
@@ -320,9 +314,7 @@ export class CritOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
 
         } else if (artVideoElement && customDuration <= 0) {
             // No text video, but art is a video — close when art video ends
-            if (debugEnabled) {
-                console.log("DH-CRIT DEBUG | CritOverlay: Using art video end event");
-            }
+            logDebug("CritOverlay: Using art video end event");
             artVideoElement.onended = () => {
                 this.close();
             };
@@ -335,9 +327,7 @@ export class CritOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
         } else {
             // Standard Image/Text behavior: use custom duration or default 3 seconds
             const duration = customDuration > 0 ? customDuration : 3000;
-            if (debugEnabled) {
-                console.log("DH-CRIT DEBUG | CritOverlay: Using duration for image/text:", duration, "ms");
-            }
+            logDebug("CritOverlay: Using duration for image/text:", duration, "ms");
             setTimeout(() => {
                 this.close();
             }, duration);

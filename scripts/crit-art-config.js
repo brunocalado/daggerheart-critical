@@ -1,10 +1,18 @@
+/*!
+ * Daggerheart: Critical
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+import { MODULE_ID, SETTINGS } from "./constants.js";
 import { CritOverlay } from "./crit-overlay.js";
 import { CritFX } from "./crit-fx.js";
 import { CritSoundConfig } from "./crit-sound-config.js";
 import { CriticalSettingsManager } from "./critical-settings-manager.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-const MODULE_ID = "daggerheart-critical";
 
 export class CritArtConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     constructor(options = {}) {
@@ -39,7 +47,7 @@ export class CritArtConfig extends HandlebarsApplicationMixin(ApplicationV2) {
         
         // Fallback to global settings if no config-specific settings
         if (!configSettings) {
-            const settings = game.settings.get(MODULE_ID, "critArtSettings");
+            const settings = game.settings.get(MODULE_ID, SETTINGS.art);
             configSettings = settings.pc || {};
         }
 
@@ -117,15 +125,15 @@ export class CritArtConfig extends HandlebarsApplicationMixin(ApplicationV2) {
 
                 // Fallback to global settings
                 if (!textConfig) {
-                    const textSettings = game.settings.get(MODULE_ID, "critTextSettings");
+                    const textSettings = game.settings.get(MODULE_ID, SETTINGS.text);
                     textConfig = textSettings.pc || {};
                 }
                 if (!fxConfig) {
-                    const fxSettings = game.settings.get(MODULE_ID, "critFXSettings");
+                    const fxSettings = game.settings.get(MODULE_ID, SETTINGS.fx);
                     fxConfig = fxSettings.pc || {};
                 }
                 if (!soundConfig) {
-                    const soundSettings = game.settings.get(MODULE_ID, "critSoundSettings");
+                    const soundSettings = game.settings.get(MODULE_ID, SETTINGS.sound);
                     soundConfig = soundSettings.duality;
                 }
 
@@ -200,9 +208,9 @@ export class CritArtConfig extends HandlebarsApplicationMixin(ApplicationV2) {
             }
         } else {
             // Fallback to global settings
-            const settings = game.settings.get(MODULE_ID, "critArtSettings");
+            const settings = game.settings.get(MODULE_ID, SETTINGS.art);
             settings.pc = object;
-            await game.settings.set(MODULE_ID, "critArtSettings", settings);
+            await game.settings.set(MODULE_ID, SETTINGS.art, settings);
             ui.notifications.info("Global art configuration saved");
         }
     }

@@ -1,10 +1,18 @@
+/*!
+ * Daggerheart: Critical
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+import { MODULE_ID, SETTINGS } from "./constants.js";
 import { CritOverlay } from "./crit-overlay.js";
 import { CritFX } from "./crit-fx.js";
 import { CriticalSettingsManager } from "./critical-settings-manager.js";
 import { CritSoundConfig } from "./crit-sound-config.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-const MODULE_ID = "daggerheart-critical";
 
 export class CritTextConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     constructor(options = {}) {
@@ -27,7 +35,7 @@ export class CritTextConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     static get PARTS() {
-        return { content: { template: "modules/daggerheart-critical/templates/crit-text-config.hbs" } };
+        return { content: { template: `modules/${MODULE_ID}/templates/crit-text-config.hbs` } };
     }
 
     async _prepareContext(options) {
@@ -39,7 +47,7 @@ export class CritTextConfig extends HandlebarsApplicationMixin(ApplicationV2) {
         
         // Fallback to global settings if no config-specific settings
         if (!configSettings) {
-            const settings = game.settings.get("daggerheart-critical", "critTextSettings");
+            const settings = game.settings.get(MODULE_ID, SETTINGS.text);
             configSettings = settings.pc || {};
         }
 
@@ -158,15 +166,15 @@ export class CritTextConfig extends HandlebarsApplicationMixin(ApplicationV2) {
             }
 
             if (!fxConfig) {
-                const fxSettings = game.settings.get(MODULE_ID, "critFXSettings");
+                const fxSettings = game.settings.get(MODULE_ID, SETTINGS.fx);
                 fxConfig = fxSettings.pc || {};
             }
             if (!soundConfig) {
-                const soundSettings = game.settings.get(MODULE_ID, "critSoundSettings");
+                const soundSettings = game.settings.get(MODULE_ID, SETTINGS.sound);
                 soundConfig = soundSettings.duality;
             }
             if (!artConfig) {
-                const artSettings = game.settings.get(MODULE_ID, "critArtSettings");
+                const artSettings = game.settings.get(MODULE_ID, SETTINGS.art);
                 artConfig = artSettings.pc || null;
             }
 
@@ -229,9 +237,9 @@ export class CritTextConfig extends HandlebarsApplicationMixin(ApplicationV2) {
             }
         } else {
             // Fallback to global settings
-            const settings = game.settings.get("daggerheart-critical", "critTextSettings");
+            const settings = game.settings.get(MODULE_ID, SETTINGS.text);
             settings.pc = object;
-            await game.settings.set("daggerheart-critical", "critTextSettings", settings);
+            await game.settings.set(MODULE_ID, SETTINGS.text, settings);
             ui.notifications.info("Global text configuration saved");
         }
     }

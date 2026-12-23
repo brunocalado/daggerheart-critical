@@ -1,19 +1,21 @@
+/*!
+ * Daggerheart: Critical
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+import { MODULE_ID, SETTINGS } from "./constants.js";
+import { logDebug } from "./helpers.js";
 import { CritOverlay } from "./crit-overlay.js";
 import { CritSoundConfig } from "./crit-sound-config.js";
 import { CritFX } from "./crit-fx.js";
 import { CriticalConfigurationModal } from "./critical-config-modal.js";
 import { CriticalSettingsManager } from "./critical-settings-manager.js";
 
-const MODULE_ID = "daggerheart-critical";
-
 /** Pending criticals waiting for Dice So Nice animation to finish */
 const pendingCriticals = new Map();
-
-function logDebug(...args) {
-    if (game.settings.get(MODULE_ID, 'debugmode')) {
-        console.log("DH-CRIT DEBUG |", ...args);
-    }
-}
 
 function isDSNActive() {
     return game.modules.get("dice-so-nice")?.active;
@@ -31,7 +33,7 @@ Hooks.once("init", () => {
     });
 
     // Pre-load overlay template to avoid async fetch on first render
-    foundry.applications.handlebars.loadTemplates(["modules/daggerheart-critical/templates/crit-splash.hbs"]);
+    foundry.applications.handlebars.loadTemplates([`modules/${MODULE_ID}/templates/crit-splash.hbs`]);
 
     // Register critical configurations settings
     CriticalSettingsManager.registerSettings();
@@ -44,95 +46,6 @@ Hooks.once("init", () => {
         icon: "fas fa-cog",
         type: CriticalConfigurationModal,
         restricted: true
-    });
-
-    game.settings.register(MODULE_ID, "critSoundSettings", {
-        scope: "world",
-        config: false,
-        type: Object,
-        default: {
-            duality: {
-                enabled: true,
-                soundPath: `modules/${MODULE_ID}/assets/sfx/pc-orchestral-win.mp3`
-            },
-            adversary: {
-                enabled: true,
-                soundPath: `modules/${MODULE_ID}/assets/sfx/adv-critical-tension-impact.mp3`
-            }
-        }
-    });
-
-    game.settings.register(MODULE_ID, "debugmode", {
-        name: "Enable Debug Mode",
-        hint: "Prints debug info to console (F12).",
-        scope: "world",
-        config: true,
-        type: Boolean,
-        default: false
-    });
-    
-
-
-    game.settings.register(MODULE_ID, "critFXSettings", {
-        scope: "world",
-        config: false,
-        type: Object,
-        default: {
-            pc: { type: "none", options: {} },
-            adversary: { type: "none", options: {} }
-        }
-    });
-
-
-
-    game.settings.register(MODULE_ID, "critArtSettings", {
-        scope: "world",
-        config: false,
-        type: Object,
-        default: {}
-    });
-
-    game.settings.register(MODULE_ID, "critUserOverrides", {
-        scope: "world",
-        config: false,
-        type: Object,
-        default: {}
-    });
-
-
-
-    game.settings.register(MODULE_ID, "critTextSettings", {
-        scope: "world",
-        config: false,
-        type: Object,
-        default: {
-            pc: {
-                content: "CRITICAL!",
-                fontFamily: "Bangers",
-                fontSize: "large",
-                letterSpacing: "wide",
-                color: "#ffcc00",
-                backgroundColor: "#000000",
-                fill: "none",
-                usePlayerColor: false,
-                useImage: false,
-                imagePath: "",
-                imageSize: "large"
-            },
-            adversary: {
-                content: "CRITICAL!",
-                fontFamily: "Bangers",
-                fontSize: "large",
-                letterSpacing: "wide",
-                color: "#ff0000",
-                backgroundColor: "#000000",
-                fill: "none",
-                usePlayerColor: false,
-                useImage: false,
-                imagePath: "",
-                imageSize: "large"
-            }
-        }
     });
 });
 
@@ -151,7 +64,7 @@ Hooks.on("createChatMessage", (message) => {
     if (game.system.id !== "daggerheart") return;
 
     // Debug: Log all system messages
-    if (message.system && game.settings.get(MODULE_ID, 'debugmode')) {
+    if (message.system && game.settings.get(MODULE_ID, SETTINGS.debug)) {
         console.log("==========");
         console.log("DH-CRIT DEBUG | Chat Message Object:", message);
         console.log("DH-CRIT DEBUG | Key Fields:");
@@ -360,15 +273,15 @@ async function triggerCriticalEffect(message, type, triggerType) {
     logDebug("Using configuration:", matchedConfig.name, "for type:", type);
 
     // Get settings for the matched configuration
-    const configSettings = game.settings.get(MODULE_ID, "critConfigSettings");
+    const configSettings = game.settings.get(MODULE_ID, SETTINGS.entrySettings);
     const entrySettings = configSettings[matchedConfig.id] || {};
 
     // Fallback to global settings if no config-specific settings
     const configKey = (type === "duality") ? "pc" : "adversary";
-    const globalTextSettings = game.settings.get(MODULE_ID, "critTextSettings");
-    const globalFxSettings = game.settings.get(MODULE_ID, "critFXSettings");
-    const globalSoundSettings = game.settings.get(MODULE_ID, "critSoundSettings");
-    const globalArtSettings = game.settings.get(MODULE_ID, "critArtSettings");
+    const globalTextSettings = game.settings.get(MODULE_ID, SETTINGS.text);
+    const globalFxSettings = game.settings.get(MODULE_ID, SETTINGS.fx);
+    const globalSoundSettings = game.settings.get(MODULE_ID, SETTINGS.sound);
+    const globalArtSettings = game.settings.get(MODULE_ID, SETTINGS.art);
 
     const textConfig = entrySettings.text || globalTextSettings[configKey] || null;
     const fxConfig = entrySettings.fx || globalFxSettings[configKey];
@@ -410,7 +323,6 @@ async function triggerCriticalEffect(message, type, triggerType) {
         }
     }
 }
-
 
 /**
  * Initialize Level Up monitoring for Player Characters
@@ -542,14 +454,14 @@ async function triggerLevelUpEffect(user, config) {
     const userColor = user.color?.toString() || "#ffffff";
     
     // Get settings for the matched configuration
-    const configSettings = game.settings.get(MODULE_ID, "critConfigSettings") || {};
+    const configSettings = game.settings.get(MODULE_ID, SETTINGS.entrySettings) || {};
     const entrySettings = configSettings[config.id] || {};
     
     // Fallback to global PC settings if no config-specific settings
-    const globalTextSettings = game.settings.get(MODULE_ID, "critTextSettings");
-    const globalFxSettings = game.settings.get(MODULE_ID, "critFXSettings");
-    const globalSoundSettings = game.settings.get(MODULE_ID, "critSoundSettings");
-    const globalArtSettings = game.settings.get(MODULE_ID, "critArtSettings");
+    const globalTextSettings = game.settings.get(MODULE_ID, SETTINGS.text);
+    const globalFxSettings = game.settings.get(MODULE_ID, SETTINGS.fx);
+    const globalSoundSettings = game.settings.get(MODULE_ID, SETTINGS.sound);
+    const globalArtSettings = game.settings.get(MODULE_ID, SETTINGS.art);
     
     const textConfig = entrySettings.text || globalTextSettings.pc || null;
     const fxConfig = entrySettings.fx || globalFxSettings.pc;
@@ -718,14 +630,14 @@ async function triggerTagTeamEffect(linkedUser, config) {
     const authorId = linkedUser?.id || game.user.id;
 
     // Get settings for the matched configuration
-    const configSettings = game.settings.get(MODULE_ID, "critConfigSettings") || {};
+    const configSettings = game.settings.get(MODULE_ID, SETTINGS.entrySettings) || {};
     const entrySettings = configSettings[config.id] || {};
 
     // Fallback to global PC settings if no config-specific settings
-    const globalTextSettings = game.settings.get(MODULE_ID, "critTextSettings");
-    const globalFxSettings = game.settings.get(MODULE_ID, "critFXSettings");
-    const globalSoundSettings = game.settings.get(MODULE_ID, "critSoundSettings");
-    const globalArtSettings = game.settings.get(MODULE_ID, "critArtSettings");
+    const globalTextSettings = game.settings.get(MODULE_ID, SETTINGS.text);
+    const globalFxSettings = game.settings.get(MODULE_ID, SETTINGS.fx);
+    const globalSoundSettings = game.settings.get(MODULE_ID, SETTINGS.sound);
+    const globalArtSettings = game.settings.get(MODULE_ID, SETTINGS.art);
 
     const textConfig = entrySettings.text || globalTextSettings.pc || null;
     const fxConfig = entrySettings.fx || globalFxSettings.pc;
