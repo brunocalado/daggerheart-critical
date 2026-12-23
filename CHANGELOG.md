@@ -1,4 +1,4 @@
-# Unreleased
+# 0.4.0
 
 - [Breaking][Changed] Requires Daggerheart 2.14.1 or later.
 - [Fixed] A new adversary configuration opens and previews with the adversary defaults, not the player ones.
