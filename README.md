@@ -18,11 +18,11 @@ Watch a video demo: [Youtube](https://youtu.be/y5GEFZrrJ58)
 - An adversary's critical on the d20, using that adversary's own critical threshold. Reactions need a natural 20.
 - An adversary's fumble, a natural 1 on the d20.
 - A character leveling up. Only the player of that character sees it.
-- The start of a Tag Team.
+- The start of a Tag Team or a Group Roll.
 
 A reroll that turns the result into a critical or a fumble counts too.
 
-The default setup covers player and adversary criticals, with a heroic fanfare for the players and a tense sting for the adversaries. Fumbles, level ups and Tag Teams are off until you add a configuration for them.
+The default setup covers player and adversary criticals, with a heroic fanfare for the players and a tense sting for the adversaries. Fumbles, level ups, Tag Teams and Group Rolls are off until you add a configuration for them.
 
 ## What you can change
 
@@ -38,7 +38,7 @@ Each configuration applies to all players or to one player, or to all adversarie
 1. Open **Game Settings**, then **Configure Settings**, and find Critical in the module list. Only the GM can open it.
 2. Click **Configure Criticals**.
 3. Click **Add Configuration**, choose Player Character or Adversary, and pick who it is for. For a single adversary, drag the adversary from the Actors tab onto the configuration. For a group of them, choose one of the tags you gave them on their Daggerheart sheets.
-4. Choose the **Trigger Type**: Action and Reaction, Only Action or Only Reaction, Fumble for adversaries, Level Up or Tag Team Open for player characters.
+4. Choose the **Trigger Type**: Action and Reaction, Only Action or Only Reaction, Fumble for adversaries, Level Up, Tag Team Open or Group Roll Open for player characters.
 5. Use the buttons on the row to set the text, the effect, the sound and the art. The preview button plays it on your screen.
 6. Click **Save Changes**.
 

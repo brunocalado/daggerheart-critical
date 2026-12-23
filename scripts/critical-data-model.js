@@ -13,7 +13,8 @@ export const TRIGGER_TYPES = {
     "Only Reaction": { for: ["Player Character", "Adversary"], events: ["reaction"] },
     "Fumble": { for: ["Adversary"], events: ["fumble"] },
     "Level Up": { for: ["Player Character"], events: ["levelup"] },
-    "Tag Team Open": { for: ["Player Character"], events: ["tagteamopen"] }
+    "Tag Team Open": { for: ["Player Character"], events: ["tagteamopen"] },
+    "Group Roll Open": { for: ["Player Character"], events: ["grouprollopen"] }
 };
 
 /**

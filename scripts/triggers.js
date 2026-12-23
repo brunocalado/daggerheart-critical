@@ -28,6 +28,7 @@ export function registerTriggers() {
     Hooks.on("updateActor", onUpdateActor);
     // The system fires this once on every client: locally for the starter, through its socket for everyone else.
     Hooks.on(CONFIG.DH.HOOKS.hooksConfig.tagTeamStart, onTagTeamStart);
+    Hooks.on(CONFIG.DH.HOOKS.hooksConfig.groupRollStart, onGroupRollStart);
 }
 
 function play({ type, trigger, targetId, tags, user }) {
@@ -133,4 +134,11 @@ async function onTagTeamStart({ partyId } = {}) {
     const initiatorId = await waitForPartyData(party, ({ system: { tagTeam } }) =>
         Object.keys(tagTeam.members).length >= 2 && tagTeam.initiator?.memberId);
     if (initiatorId) triggerForCharacter("tagteamopen", initiatorId);
+}
+
+async function onGroupRollStart({ partyId } = {}) {
+    const party = game.actors.get(partyId);
+    if (!party) return;
+    const leaderId = await waitForPartyData(party, ({ system }) => system.groupRoll.leader?.id);
+    if (leaderId) triggerForCharacter("grouprollopen", leaderId);
 }

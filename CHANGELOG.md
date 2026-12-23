@@ -7,6 +7,7 @@
 - [Fixed] Tag Team Open also plays when a player starts the Tag Team.
 - [Added] A reroll that turns into a critical or a fumble plays its effect.
 - [Added] Adversary configurations can apply to every adversary with a chosen tag.
+- [Added] Trigger type "Group Roll Open": plays when a Group Roll starts.
 
 # 0.3.0
 
