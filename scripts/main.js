@@ -168,7 +168,7 @@ Hooks.on("createChatMessage", (message) => {
     if (!dhRoll) return;
 
     // Detect critical hits
-    if (isCriticalMessage(message, dhRoll)) {
+    if (dhRoll.isCritical) {
         logDebug("Critical confirmed!");
         const type = detectCritType(message, dhRoll);
 
@@ -181,17 +181,14 @@ Hooks.on("createChatMessage", (message) => {
     }
     
     // Detect fumbles (adversary rolls 1 on d20)
-    if (message.type === "adversaryRoll" && !isCriticalMessage(message, dhRoll)) {
-        const diceTotal = dhRoll.dice?.[0]?.total;
-        if (diceTotal === 1) {
-            logDebug("Fumble detected!");
-            
-            if (isDSNActive()) {
-                logDebug("Dice So Nice active — deferring fumble effect for message", message.id);
-                pendingCriticals.set(message.id, { type: "adversary", triggerType: "fumble" });
-            } else {
-                triggerCriticalEffect(message, "adversary", "fumble");
-            }
+    if (message.type === "adversaryRoll" && !dhRoll.isCritical && dhRoll.d20.total === 1) {
+        logDebug("Fumble detected!");
+
+        if (isDSNActive()) {
+            logDebug("Dice So Nice active — deferring fumble effect for message", message.id);
+            pendingCriticals.set(message.id, { type: "adversary", triggerType: "fumble" });
+        } else {
+            triggerCriticalEffect(message, "adversary", "fumble");
         }
     }
 
@@ -219,35 +216,18 @@ Hooks.on("diceSoNiceRollComplete", (messageId) => {
     // Re-validate based on trigger type
     if (pending.triggerType === "fumble") {
         // Fumble validation
-        if (message.type === "adversaryRoll" && dhRoll.dice?.[0]?.total === 1) {
+        if (message.type === "adversaryRoll" && dhRoll.d20.total === 1) {
             logDebug("DSN complete — triggering fumble effect for message", messageId);
             triggerCriticalEffect(message, pending.type, "fumble");
         }
     } else {
         // Critical validation
-        if (isCriticalMessage(message, dhRoll)) {
+        if (dhRoll.isCritical) {
             logDebug("DSN complete — triggering critical effect for message", messageId);
             triggerCriticalEffect(message, pending.type, pending.triggerType);
         }
     }
 });
-
-/**
- * Daggerheart 2.12 stores adversary rolls without criticalThreshold in the roll data,
- * so D20Roll#isCritical is always false on the chat message. Recompute it from the actor.
- */
-function isAdversaryCritical(message, roll) {
-    const d20 = roll.d20?.total;
-    if (!Number.isFinite(d20)) return false;
-    if (roll.options?.actionType === "reaction") return d20 >= 20;
-    const actor = message.system?.actionActor
-        ?? ChatMessage.implementation.getSpeakerActor(message.speaker);
-    return d20 >= (actor?.system?.criticalThreshold ?? 20);
-}
-
-function isCriticalMessage(message, roll) {
-    return message.type === "adversaryRoll" ? isAdversaryCritical(message, roll) : roll.isCritical === true;
-}
 
 function detectCritType(message, rollData) {
     const rollType = message.type;

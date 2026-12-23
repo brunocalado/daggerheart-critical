@@ -1,3 +1,7 @@
+# Unreleased
+
+- [Breaking][Changed] Requires Daggerheart 2.14.1 or later.
+
 # 0.3.0
 
 - [Removed] The chat whisper sent to the players when a Tag Team starts.

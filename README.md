@@ -48,7 +48,7 @@ Install it from the Foundry VTT module browser, or use this manifest link:
 https://github.com/brunocalado/daggerheart-critical/releases/latest/download/module.json
 ```
 
-It needs Foundry VTT v14 and the Daggerheart system 2.12.4 or later. Dice So Nice is recommended but not required.
+It needs Foundry VTT v14 and the Daggerheart system 2.14.1 or later. Dice So Nice is recommended but not required.
 
 ## ⚖️ Credits & License
 
