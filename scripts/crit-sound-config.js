@@ -8,8 +8,7 @@
 
 import { MODULE_ID, SETTINGS } from "./constants.js";
 import { CriticalSettingsManager } from "./critical-settings-manager.js";
-import { CritOverlay } from "./crit-overlay.js";
-import { CritFX } from "./crit-fx.js";
+import { getSoundPath, playEffect } from "./effect-player.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -101,76 +100,12 @@ export class CritSoundConfig extends HandlebarsApplicationMixin(ApplicationV2) {
         this.element.querySelector(".crit-preview-btn")?.addEventListener("click", async (event) => {
             event.preventDefault();
             
-            // Read current sound values from the form
             const formData = new foundry.applications.ux.FormDataExtended(this.element);
-            const object = foundry.utils.expandObject(formData.object);
-            object.enabled ??= false;
-            object.multiSound ??= false;
-            const soundConfig = object;
-            
-            const type = "duality";
-            const userColor = game.user.color?.toString() || "#ffffff";
-
-            // Get config-specific settings if configId is provided
-            let textConfig = null;
-            let fxConfig = null;
-            let artConfig = null;
-            
-            if (this.configId) {
-                textConfig = CriticalSettingsManager.getConfigSettings(this.configId, "text");
-                fxConfig = CriticalSettingsManager.getConfigSettings(this.configId, "fx");
-                artConfig = CriticalSettingsManager.getConfigSettings(this.configId, "art");
-            }
-            
-            // Fallback to global settings if no config-specific settings
-            if (!textConfig) {
-                const textSettings = game.settings.get(MODULE_ID, SETTINGS.text);
-                textConfig = textSettings.pc || {};
-            }
-            if (!fxConfig) {
-                const fxSettings = game.settings.get(MODULE_ID, SETTINGS.fx);
-                fxConfig = fxSettings.pc || {};
-            }
-            if (!artConfig) {
-                const artSettings = game.settings.get(MODULE_ID, SETTINGS.art);
-                artConfig = artSettings.pc || {};
-            }
-
-            // Trigger overlay with text and art settings
-            new CritOverlay({ 
-                type, 
-                userColor, 
-                configOverride: textConfig,
-                artOverride: artConfig
-            }).render(true);
-
-            // Trigger FX
-            if (fxConfig && fxConfig.type !== "none") {
-                const fx = new CritFX();
-                switch (fxConfig.type) {
-                    case "shake": fx.ScreenShake(fxConfig.options || {}); break;
-                    case "shatter": fx.GlassShatter(fxConfig.options || {}); break;
-                    case "border": fx.ScreenBorder(fxConfig.options || {}); break;
-                    case "pulsate": fx.Pulsate(fxConfig.options || {}); break;
-                    case "confetti": fx.Confetti(fxConfig.options || {}); break;
-                }
-            }
-            
-            // Play sound from current form values
-            if (soundConfig.enabled && soundConfig.soundPath) {
-                const soundPath = await CritSoundConfig.getSoundPath(soundConfig);
-                if (soundPath) {
-                    const volume = (soundConfig.volume ?? 90) / 100;
-                    foundry.audio.AudioHelper.play({
-                        src: soundPath,
-                        volume: volume,
-                        autoplay: true,
-                        loop: false
-                    }, false);
-                } else {
-                    ui.notifications.warn("No valid sound file found");
-                }
-            }
+            const sound = foundry.utils.expandObject(formData.object);
+            sound.enabled ??= false;
+            sound.multiSound ??= false;
+            await playEffect({ type: "duality", configId: this.configId, overrides: { sound } });
+            if (sound.enabled && !(await getSoundPath(sound))) ui.notifications.warn("No valid sound file found");
         });
     }
 
@@ -217,69 +152,6 @@ export class CritSoundConfig extends HandlebarsApplicationMixin(ApplicationV2) {
             settings.duality = object;
             await game.settings.set(MODULE_ID, SETTINGS.sound, settings);
             ui.notifications.info("Global sound configuration saved");
-        }
-    }
-
-    /**
-     * Get sound path - either single file or random from folder
-     * @param {Object} soundConfig - Sound configuration object
-     * @returns {Promise<string|null>} - Path to sound file or null
-     */
-    static async getSoundPath(soundConfig) {
-        if (!soundConfig || !soundConfig.soundPath) return null;
-
-        // Single file mode
-        if (!soundConfig.multiSound) {
-            return soundConfig.soundPath;
-        }
-
-        // Multi-sound mode: use pre-cached file list when available (works for non-GMs).
-        if (soundConfig.soundFiles?.length) {
-            const idx = Math.floor(Math.random() * soundConfig.soundFiles.length);
-            return soundConfig.soundFiles[idx];
-        }
-
-        // Fallback: browse live — GM only, will error for non-GMs on old configs not yet re-saved.
-        try {
-            let folderPath = soundConfig.soundPath.replace(/\/$/, ''); // Remove trailing slash
-            const audioExtensions = ['.mp3', '.ogg', '.wav', '.webm', '.flac', '.m4a'];
-            
-            // Determine the source based on the path
-            let source = "data";
-            let target = folderPath;
-            
-            // If path starts with modules/, worlds/, or systems/, adjust accordingly
-            if (folderPath.startsWith("modules/") || folderPath.startsWith("systems/") || folderPath.startsWith("worlds/")) {
-                source = "data";
-                target = folderPath;
-            }
-            
-            // Use the new FilePicker API
-            const FilePickerClass = foundry.applications?.apps?.FilePicker || FilePicker;
-            const result = await FilePickerClass.browse(source, target);
-            
-            if (!result || !result.files || result.files.length === 0) {
-                console.warn(`No files found in folder: ${folderPath}`);
-                return null;
-            }
-
-            // Filter audio files
-            const audioFiles = result.files.filter(file => {
-                const ext = file.substring(file.lastIndexOf('.')).toLowerCase();
-                return audioExtensions.includes(ext);
-            });
-
-            if (audioFiles.length === 0) {
-                console.warn(`No audio files found in folder: ${folderPath}`);
-                return null;
-            }
-
-            // Return random audio file
-            const randomIndex = Math.floor(Math.random() * audioFiles.length);
-            return audioFiles[randomIndex];
-        } catch (error) {
-            console.error("Error getting random sound from folder:", error);
-            return null;
         }
     }
 }

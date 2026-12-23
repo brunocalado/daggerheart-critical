@@ -22,6 +22,21 @@ export class CritFX {
         this.globalRotation = 0;
     }
 
+    /**
+     * Plays a configured screen effect. No configuration, or the type "none", plays nothing.
+     * @param {{type: string, options?: object}|null} fx
+     */
+    static play(fx) {
+        const options = fx?.options ?? {};
+        switch (fx?.type) {
+            case "shake": return new CritFX().ScreenShake(options);
+            case "shatter": return new CritFX().GlassShatter(options);
+            case "border": return new CritFX().ScreenBorder(options);
+            case "pulsate": return new CritFX().Pulsate(options);
+            case "confetti": return new CritFX().Confetti(options);
+        }
+    }
+
     initialize() {
         // Inject CSS if not present
         if (!document.getElementById("dh-crit-fx-styles")) {

@@ -6,7 +6,7 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, SETTINGS } from "./constants.js";
+import { MODULE_ID } from "./constants.js";
 import { logDebug } from "./helpers.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -31,6 +31,7 @@ const LETTER_SPACING_MAP = {
 // The bundled demo images were removed (AI art is no longer allowed); worlds may still have these paths saved
 const REMOVED_DEMO_ART = /^modules\/daggerheart-critical\/assets\/(art-demo|critical-img-demo|levelup-img-demo)\//;
 const isRemovedDemoArt = (path) => !!path && REMOVED_DEMO_ART.test(path);
+const isVideoPath = (path) => /\.(webm|mp4)$/i.test(path);
 
 export class CritOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
 
@@ -38,9 +39,8 @@ export class CritOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
         super(options);
         this.type = options.type || "duality"; // 'duality' or 'adversary'
         this.userColor = options.userColor || "#ffffff";
-        this.configOverride = options.configOverride || null;
-        this.authorId = options.authorId || null;
-        this.artOverride = options.artOverride || null;
+        this.text = options.text ?? {};
+        this.art = options.art ?? {};
     }
 
     static DEFAULT_OPTIONS = {
@@ -71,15 +71,11 @@ export class CritOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
         const configKey = (this.type === "adversary") ? "adversary" : "pc";
         const cssClass = (this.type === "adversary") ? "adversary-style" : "duality-style";
 
-        // Load text settings
-        const textSettings = game.settings.get(MODULE_ID, SETTINGS.text);
         const defaults = {
             pc: { content: "CRITICAL", fontFamily: "Bangers", fontSize: "large", letterSpacing: "wide", color: "#ffcc00", backgroundColor: "#000000", fill: "none", usePlayerColor: false, useImage: false, imagePath: "", imageSize: "large", duration: 0 },
             adversary: { content: "CRITICAL", fontFamily: "Bangers", fontSize: "large", letterSpacing: "wide", color: "#ff0000", backgroundColor: "#000000", fill: "none", usePlayerColor: false, useImage: false, imagePath: "", imageSize: "large", duration: 0 }
         };
-        const textConfig = this.configOverride
-            ? foundry.utils.mergeObject(defaults[configKey], this.configOverride)
-            : foundry.utils.mergeObject(defaults[configKey], textSettings[configKey] || {});
+        const textConfig = foundry.utils.mergeObject(defaults[configKey], this.text);
 
         // Map fontSize name to rem value
         textConfig.fontSizeRem = FONT_SIZE_MAP[textConfig.fontSize] || "8";
@@ -94,93 +90,29 @@ export class CritOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
             textConfig.resolvedColor = textConfig.color || defaults[configKey].color;
         }
 
-        // Determine if imagePath is a video
-        let isVideo = false;
-        let mediaPath = isRemovedDemoArt(textConfig.imagePath) ? "" : textConfig.imagePath;
+        const mediaPath = isRemovedDemoArt(textConfig.imagePath) ? "" : textConfig.imagePath;
 
         // No usable image (empty, or a removed demo file still saved in the world): show the text instead
         if (!mediaPath) textConfig.useImage = false;
 
-        if (textConfig.useImage) {
-            const ext = mediaPath.split('.').pop().toLowerCase();
-            if (ext === "webm" || ext === "mp4") {
-                isVideo = true;
-            }
-        }
-
-        // Load art settings for PC criticals
-        let artImagePath = null;
-        let artPosition = "middle";
-        let artPositionY = "middle";
-        let artSize = "normal";
-        let artOffsetX = 0;
-        let artOffsetY = 0;
-        let artDuration = 0;
-
-        if (this.artOverride) {
-            if (this.artOverride.imagePath) {
-                artImagePath = this.artOverride.imagePath;
-                artPosition = this.artOverride.position || "middle";
-                artPositionY = this.artOverride.positionY || "middle";
-                artSize = this.artOverride.artSize || "normal";
-                artOffsetX = this.artOverride.offsetX || 0;
-                artOffsetY = this.artOverride.offsetY || 0;
-                artDuration = parseInt(this.artOverride.duration, 10) || 0;
-            }
-        } else {
-            const artSettings = game.settings.get(MODULE_ID, SETTINGS.art);
-            if (this.type === "adversary") {
-                // Adversary: use shared adversary art config
-                const advArt = artSettings.adversary;
-                if (advArt && advArt.imagePath) {
-                    artImagePath = advArt.imagePath;
-                    artPosition = advArt.position || "middle";
-                    artPositionY = advArt.positionY || "middle";
-                    artSize = advArt.artSize || "normal";
-                    artOffsetX = advArt.offsetX || 0;
-                    artOffsetY = advArt.offsetY || 0;
-                    artDuration = parseInt(advArt.duration, 10) || 0;
-                }
-            } else {
-                // PC: use default PC art config
-                const pcArt = artSettings.pc;
-                if (pcArt && pcArt.imagePath) {
-                    artImagePath = pcArt.imagePath;
-                    artPosition = pcArt.position || "middle";
-                    artPositionY = pcArt.positionY || "middle";
-                    artSize = pcArt.artSize || "normal";
-                    artOffsetX = pcArt.offsetX || 0;
-                    artOffsetY = pcArt.offsetY || 0;
-                    artDuration = parseInt(pcArt.duration, 10) || 0;
-                }
-            }
-        }
-
-        if (isRemovedDemoArt(artImagePath)) artImagePath = null;
-
-        // Determine if art is a video
-        let artIsVideo = false;
-        if (artImagePath) {
-            const artExt = artImagePath.split('.').pop().toLowerCase();
-            if (artExt === "webm" || artExt === "mp4") {
-                artIsVideo = true;
-            }
-        }
+        // Settings without an image path hold no art, whatever their other values
+        const art = this.art.imagePath ? this.art : {};
+        const artImagePath = isRemovedDemoArt(art.imagePath) ? null : art.imagePath;
 
         return {
             critTitle: textConfig.content || "CRITICAL",
             typeClass: cssClass,
             textConfig,
-            isVideo,
+            isVideo: textConfig.useImage && isVideoPath(mediaPath),
             mediaPath,
             artImagePath,
-            artIsVideo,
-            artPosition,
-            artPositionY,
-            artSize,
-            artOffsetX,
-            artOffsetY,
-            artDuration
+            artIsVideo: !!artImagePath && isVideoPath(artImagePath),
+            artPosition: art.position || "middle",
+            artPositionY: art.positionY || "middle",
+            artSize: art.artSize || "normal",
+            artOffsetX: art.offsetX || 0,
+            artOffsetY: art.offsetY || 0,
+            artDuration: art.duration
         };
     }
 

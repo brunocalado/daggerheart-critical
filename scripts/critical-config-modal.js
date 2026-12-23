@@ -14,8 +14,7 @@ import { CritTextConfig } from "./crit-text-config.js";
 import { CritConfig } from "./crit-config.js";
 import { CritSoundConfig } from "./crit-sound-config.js";
 import { CritArtConfig } from "./crit-art-config.js";
-import { CritOverlay } from "./crit-overlay.js";
-import { CritFX } from "./crit-fx.js";
+import { playEffect } from "./effect-player.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -436,60 +435,7 @@ export class CriticalConfigurationModal extends HandlebarsApplicationMixin(Appli
      * @param {CriticalConfiguration} config
      */
     async previewConfiguration(config) {
-        
-        // Determine type based on configuration
-        const type = config.type === "Player Character" ? "duality" : "adversary";
-        const userColor = game.user.color?.toString() || "#ffffff";
-
-        // Get config-specific settings
-        const configSettings = game.settings.get(MODULE_ID, SETTINGS.entrySettings);
-        const entrySettings = configSettings[config.id] || {};
-
-        // Fallback to global settings if no config-specific settings
-        const configKey = type === "duality" ? "pc" : "adversary";
-        const globalTextSettings = game.settings.get(MODULE_ID, SETTINGS.text);
-        const globalFxSettings = game.settings.get(MODULE_ID, SETTINGS.fx);
-        const globalSoundSettings = game.settings.get(MODULE_ID, SETTINGS.sound);
-        const globalArtSettings = game.settings.get(MODULE_ID, SETTINGS.art);
-
-        const textConfig = entrySettings.text || globalTextSettings[configKey] || null;
-        const fxConfig = entrySettings.fx || globalFxSettings[configKey];
-        const soundConfig = entrySettings.sound || globalSoundSettings[type === "adversary" ? "adversary" : "duality"];
-        const artConfig = entrySettings.art || globalArtSettings[configKey] || null;
-
-        // Trigger overlay
-        new CritOverlay({
-            type,
-            userColor,
-            configOverride: textConfig,
-            artOverride: artConfig
-        }).render(true);
-
-        // Trigger FX
-        if (fxConfig && fxConfig.type !== "none") {
-            const fx = new CritFX();
-            switch (fxConfig.type) {
-                case "shake": fx.ScreenShake(fxConfig.options || {}); break;
-                case "shatter": fx.GlassShatter(fxConfig.options || {}); break;
-                case "border": fx.ScreenBorder(fxConfig.options || {}); break;
-                case "pulsate": fx.Pulsate(fxConfig.options || {}); break;
-                case "confetti": fx.Confetti(fxConfig.options || {}); break;
-            }
-        }
-
-        // Play sound (local only - for the user configuring)
-        if (soundConfig && soundConfig.enabled && soundConfig.soundPath) {
-            const soundPath = await CritSoundConfig.getSoundPath(soundConfig);
-            if (soundPath) {
-                const volume = (soundConfig.volume ?? 90) / 100;
-                foundry.audio.AudioHelper.play({
-                    src: soundPath,
-                    volume: volume,
-                    autoplay: true,
-                    loop: false
-                }, false);
-            }
-        }
+        await playEffect({ type: config.type === "Adversary" ? "adversary" : "duality", configId: config.id });
     }
 
     /**

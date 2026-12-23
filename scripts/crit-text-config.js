@@ -7,10 +7,8 @@
  */
 
 import { MODULE_ID, SETTINGS } from "./constants.js";
-import { CritOverlay } from "./crit-overlay.js";
-import { CritFX } from "./crit-fx.js";
 import { CriticalSettingsManager } from "./critical-settings-manager.js";
-import { CritSoundConfig } from "./crit-sound-config.js";
+import { playEffect } from "./effect-player.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -144,67 +142,12 @@ export class CritTextConfig extends HandlebarsApplicationMixin(ApplicationV2) {
         // Preview button
         this.element.querySelector(".crit-preview-btn")?.addEventListener("click", async (event) => {
             event.preventDefault();
-            const type = "duality";
 
-            // Read current text values from the form
             const formData = new foundry.applications.ux.FormDataExtended(this.element);
-            const object = foundry.utils.expandObject(formData.object);
-            object.usePlayerColor ??= false;
-            object.useImage ??= false;
-            const textConfig = object;
-
-            // Load saved FX, sound, and art settings for this config entry
-            const userColor = game.user.color?.toString() || "#ffffff";
-            let fxConfig = null;
-            let soundConfig = null;
-            let artConfig = null;
-
-            if (this.configId) {
-                fxConfig = CriticalSettingsManager.getConfigSettings(this.configId, "fx");
-                soundConfig = CriticalSettingsManager.getConfigSettings(this.configId, "sound");
-                artConfig = CriticalSettingsManager.getConfigSettings(this.configId, "art");
-            }
-
-            if (!fxConfig) {
-                const fxSettings = game.settings.get(MODULE_ID, SETTINGS.fx);
-                fxConfig = fxSettings.pc || {};
-            }
-            if (!soundConfig) {
-                const soundSettings = game.settings.get(MODULE_ID, SETTINGS.sound);
-                soundConfig = soundSettings.duality;
-            }
-            if (!artConfig) {
-                const artSettings = game.settings.get(MODULE_ID, SETTINGS.art);
-                artConfig = artSettings.pc || null;
-            }
-
-            // Trigger overlay with current form text settings + saved art
-            new CritOverlay({ type, userColor, configOverride: textConfig, artOverride: artConfig }).render(true);
-
-            // Trigger FX
-            if (fxConfig && fxConfig.type !== "none") {
-                const fx = new CritFX();
-                switch (fxConfig.type) {
-                    case "shake": fx.ScreenShake(fxConfig.options || {}); break;
-                    case "shatter": fx.GlassShatter(fxConfig.options || {}); break;
-                    case "border": fx.ScreenBorder(fxConfig.options || {}); break;
-                    case "pulsate": fx.Pulsate(fxConfig.options || {}); break;
-                    case "confetti": fx.Confetti(fxConfig.options || {}); break;
-                }
-            }
-            
-            if (soundConfig && soundConfig.enabled && soundConfig.soundPath) {
-                const soundPath = await CritSoundConfig.getSoundPath(soundConfig);
-                if (soundPath) {
-                    const volume = (soundConfig.volume ?? 90) / 100;
-                    foundry.audio.AudioHelper.play({
-                        src: soundPath,
-                        volume: volume,
-                        autoplay: true,
-                        loop: false
-                    }, false);
-                }
-            }
+            const text = foundry.utils.expandObject(formData.object);
+            text.usePlayerColor ??= false;
+            text.useImage ??= false;
+            await playEffect({ type: "duality", configId: this.configId, overrides: { text } });
         });
     }
 

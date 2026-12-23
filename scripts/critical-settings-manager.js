@@ -292,6 +292,24 @@ export class CriticalSettingsManager {
     }
 
     /**
+     * What an entry plays: its own saved settings, or the world defaults of its side for the slots it never saved.
+     * @param {string} configId
+     * @param {"duality"|"adversary"} type
+     * @returns {{text: object|null, fx: object|null, sound: object|null, art: object|null}}
+     */
+    static getEffectSettings(configId, type) {
+        const entry = game.settings.get(MODULE_ID, SETTINGS.entrySettings)[configId] ?? {};
+        const side = type === "adversary" ? "adversary" : "pc";
+        const soundSide = type === "adversary" ? "adversary" : "duality";
+        return {
+            text: entry.text ?? game.settings.get(MODULE_ID, SETTINGS.text)[side] ?? null,
+            fx: entry.fx ?? game.settings.get(MODULE_ID, SETTINGS.fx)[side] ?? null,
+            sound: entry.sound ?? game.settings.get(MODULE_ID, SETTINGS.sound)[soundSide] ?? null,
+            art: entry.art ?? game.settings.get(MODULE_ID, SETTINGS.art)[side] ?? null
+        };
+    }
+
+    /**
      * Saves settings for a specific configuration
      * @param {string} configId
      * @param {string} settingType - "text", "fx", "sound", or "art"
