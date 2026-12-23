@@ -20,6 +20,8 @@ Watch a video demo: [Youtube](https://youtu.be/y5GEFZrrJ58)
 - A character leveling up. Only the player of that character sees it.
 - The start of a Tag Team.
 
+A reroll that turns the result into a critical or a fumble counts too.
+
 The default setup covers player and adversary criticals, with a heroic fanfare for the players and a tense sting for the adversaries. Fumbles, level ups and Tag Teams are off until you add a configuration for them.
 
 ## What you can change

@@ -7,6 +7,7 @@
  */
 
 import { findConfiguration } from "./configuration-matcher.js";
+import { MODULE_ID } from "./constants.js";
 import { playEffect } from "./effect-player.js";
 import { logDebug } from "./helpers.js";
 
@@ -19,6 +20,8 @@ const recentLevelUps = new Set();
 export function registerTriggers() {
     Hooks.on("createChatMessage", onCreateMessage);
     Hooks.on("diceSoNiceRollComplete", onDiceComplete);
+    Hooks.on("preUpdateChatMessage", onPreUpdateMessage);
+    Hooks.on("updateChatMessage", onUpdateMessage);
     Hooks.on("updateActor", onUpdateActor);
     // The system fires this once on every client: locally for the starter, through its socket for everyone else.
     Hooks.on(CONFIG.DH.HOOKS.hooksConfig.tagTeamStart, onTagTeamStart);
@@ -62,6 +65,21 @@ function onDiceComplete(messageId) {
     const message = game.messages.get(messageId);
     const trigger = getRollTrigger(message?.type, message?.system?.roll);
     if (trigger) triggerForMessage(message, trigger);
+}
+
+/** A reroll rewrites the message's rolls. Sends the outcome it replaces to every client with the update. */
+function onPreUpdateMessage(message, changes, options) {
+    if (!("rolls" in changes) || !message.system?.roll) return;
+    // The system rerolls a single die on the live roll before saving it, so only the source still has the old result.
+    const previous = foundry.dice.Roll.fromJSON(message.toObject().rolls[0]);
+    options[MODULE_ID] = { previousTrigger: getRollTrigger(message.type, previous) };
+}
+
+/** Plays a reroll that changed the outcome. The system updates the message only after its own dice animation. */
+function onUpdateMessage(message, changes, options) {
+    if (!("rolls" in changes)) return;
+    const trigger = getRollTrigger(message.type, message.system?.roll);
+    if (trigger && trigger !== options[MODULE_ID]?.previousTrigger) triggerForMessage(message, trigger);
 }
 
 /** A level up plays only for the player of the character that leveled up. */
