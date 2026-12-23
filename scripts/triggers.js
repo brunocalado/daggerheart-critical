@@ -17,6 +17,9 @@ const pendingMessages = new Set();
 /** Level ups already played, because the system may update the same level data more than once. */
 const recentLevelUps = new Set();
 
+/** How long to wait, in milliseconds, for a party update that a GM client has to make. */
+const PARTY_DATA_TIMEOUT = 5000;
+
 export function registerTriggers() {
     Hooks.on("createChatMessage", onCreateMessage);
     Hooks.on("diceSoNiceRollComplete", onDiceComplete);
@@ -100,8 +103,34 @@ function onUpdateActor(actor, changes) {
     play({ type: "duality", trigger: "levelup", targetId: game.user.id });
 }
 
-function onTagTeamStart({ partyId } = {}) {
-    const tagTeam = game.actors.get(partyId)?.system.tagTeam;
-    if (!tagTeam?.initiator || Object.keys(tagTeam.members).length < 2) return;
-    triggerForCharacter("tagteamopen", tagTeam.initiator.memberId);
+/**
+ * Resolves with what `read` returns for the party, waiting for its update when needed. A player's start fires the system
+ * hook before the GM's client has saved the party, so the data may arrive after the hook. Without a GM it never comes.
+ * @param {Actor} party
+ * @param {(party: Actor) => string|null|undefined|false} read
+ * @returns {Promise<string|null>}
+ */
+function waitForPartyData(party, read) {
+    const ready = read(party);
+    if (ready) return Promise.resolve(ready);
+    return new Promise(resolve => {
+        const finish = data => {
+            clearTimeout(timer);
+            Hooks.off("updateActor", hookId);
+            resolve(data);
+        };
+        const hookId = Hooks.on("updateActor", actor => {
+            const data = actor.id === party.id && read(actor);
+            if (data) finish(data);
+        });
+        const timer = setTimeout(() => finish(null), PARTY_DATA_TIMEOUT);
+    });
+}
+
+async function onTagTeamStart({ partyId } = {}) {
+    const party = game.actors.get(partyId);
+    if (!party) return;
+    const initiatorId = await waitForPartyData(party, ({ system: { tagTeam } }) =>
+        Object.keys(tagTeam.members).length >= 2 && tagTeam.initiator?.memberId);
+    if (initiatorId) triggerForCharacter("tagteamopen", initiatorId);
 }
