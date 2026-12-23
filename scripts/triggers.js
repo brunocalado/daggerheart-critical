@@ -27,17 +27,21 @@ export function registerTriggers() {
     Hooks.on(CONFIG.DH.HOOKS.hooksConfig.tagTeamStart, onTagTeamStart);
 }
 
-function play({ type, trigger, targetId, user }) {
-    const config = findConfiguration({ type, trigger, targetId });
-    logDebug("Trigger:", { type, trigger, targetId, config });
+function play({ type, trigger, targetId, tags, user }) {
+    const config = findConfiguration({ type, trigger, targetId, tags });
+    logDebug("Trigger:", { type, trigger, targetId, tags, config });
     if (config) playEffect({ type, configId: config.id, user });
 }
 
 /** Plays a chat roll's trigger: aimed at the adversary that rolled, or at the message's author. */
 function triggerForMessage(message, trigger) {
     const user = message.author;
-    if (message.type === "adversaryRoll") play({ type: "adversary", trigger, targetId: message.speaker.actor, user });
-    else play({ type: "duality", trigger, targetId: user?.id, user });
+    if (message.type === "adversaryRoll") {
+        // A roll that came from no action, such as a reaction, has no action actor.
+        const adversary = message.system.actionActor ?? message.speakerActor;
+        const tags = Object.keys(adversary?.system.tags ?? {});
+        play({ type: "adversary", trigger, targetId: message.speaker.actor, tags, user });
+    } else play({ type: "duality", trigger, targetId: user?.id, user });
 }
 
 /** Plays a party trigger on every client, aimed at the player whose character is `actorId`. */

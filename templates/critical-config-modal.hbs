@@ -90,7 +90,7 @@
                             {{/each}}
                         </select>
                     {{else}}
-                        <label>Adversary {{#if config.adversaryId}}(Single){{else}}(All){{/if}}</label>
+                        <label>Adversary {{#if config.adversaryId}}(Single){{else}}(All, or with a tag){{/if}}</label>
                         <div class="adversary-drop-zone" data-config-id="{{config.id}}">
                             {{#if config.adversaryId}}
                                 <span class="adversary-name">{{#if config.adversaryName}}{{config.adversaryName}}{{else}}{{config.adversaryId}}{{/if}}</span>
@@ -102,6 +102,14 @@
                             {{/if}}
                         </div>
                         <input type="hidden" name="config_{{config.id}}.adversaryId" value="{{config.adversaryId}}">
+                        {{#unless config.adversaryId}}
+                        <select name="config_{{config.id}}.adversaryTag" aria-label="Tag">
+                            <option value="">Any tag</option>
+                            {{#each @root.adversaryTags as |tag|}}
+                            <option value="{{tag.id}}" {{#if (eq config.adversaryTag tag.id)}}selected{{/if}}>{{tag.label}}</option>
+                            {{/each}}
+                        </select>
+                        {{/unless}}
                     {{/if}}
                 </div>
 

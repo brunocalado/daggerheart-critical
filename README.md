@@ -26,7 +26,7 @@ The default setup covers player and adversary criticals, with a heroic fanfare f
 
 ## What you can change
 
-Each configuration applies to all players or to one player, or to all adversaries or to one adversary, so a player can have a critical of their own and a boss can have a different one from the rest. In each configuration you set:
+Each configuration applies to all players or to one player, or to all adversaries, to those with a tag, or to one adversary, so a player can have a critical of their own and a boss can have a different one from the rest. In each configuration you set:
 
 - The text that crosses the screen, or an image or video in its place. The text has 14 fonts to choose from, with size, letter spacing, and the option of using the player's color.
 - An extra piece of art, with its size, position and duration.
@@ -37,7 +37,7 @@ Each configuration applies to all players or to one player, or to all adversarie
 
 1. Open **Game Settings**, then **Configure Settings**, and find Critical in the module list. Only the GM can open it.
 2. Click **Configure Criticals**.
-3. Click **Add Configuration**, choose Player Character or Adversary, and pick who it is for. For a single adversary, drag the adversary from the Actors tab onto the configuration.
+3. Click **Add Configuration**, choose Player Character or Adversary, and pick who it is for. For a single adversary, drag the adversary from the Actors tab onto the configuration. For a group of them, choose one of the tags you gave them on their Daggerheart sheets.
 4. Choose the **Trigger Type**: Action and Reaction, Only Action or Only Reaction, Fumble for adversaries, Level Up or Tag Team Open for player characters.
 5. Use the buttons on the row to set the text, the effect, the sound and the art. The preview button plays it on your screen.
 6. Click **Save Changes**.

@@ -56,6 +56,12 @@ export class CriticalConfigurationModal extends HandlebarsApplicationMixin(Appli
             color: u.color?.toString() || "#ffffff"
         }));
 
+        // The system fills its tag list only when an adversary sheet opens, so fill it here too
+        await game.system.tagManager.registerAllActorCategoryTags("adversary");
+        const adversaryTags = { ...game.system.tagManager.getCategory("adversary") };
+        // A saved tag that no adversary has any more stays in the list, or saving the form would drop it
+        for (const { adversaryTag } of configurations) if (adversaryTag) adversaryTags[adversaryTag] ??= { label: adversaryTag };
+
         // Resolve adversary names from UUIDs
         const configsWithNames = await Promise.all(configurations.map(async (c) => {
             const configData = c.toJSON();
@@ -78,7 +84,10 @@ export class CriticalConfigurationModal extends HandlebarsApplicationMixin(Appli
 
         return {
             configurations: configsWithNames,
-            nonGMUsers
+            nonGMUsers,
+            adversaryTags: Object.entries(adversaryTags)
+                .map(([id, { label }]) => ({ id, label }))
+                .sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang))
         };
     }
 
@@ -145,6 +154,10 @@ export class CriticalConfigurationModal extends HandlebarsApplicationMixin(Appli
                         if (formState[cfg.id].triggerType !== undefined) {
                             cfg.triggerType = formState[cfg.id].triggerType;
                         }
+                        // Preserve adversaryTag if it exists in form state
+                        if (formState[cfg.id].adversaryTag !== undefined) {
+                            cfg.adversaryTag = formState[cfg.id].adversaryTag;
+                        }
                     }
                 });
                 
@@ -155,6 +168,7 @@ export class CriticalConfigurationModal extends HandlebarsApplicationMixin(Appli
                     // Clear the opposite field when switching types
                     if (newType === "Player Character") {
                         config.adversaryId = "";
+                        config.adversaryTag = "";
                         config.userId = config.userId || "all";
                     } else {
                         config.userId = "";
@@ -215,6 +229,7 @@ export class CriticalConfigurationModal extends HandlebarsApplicationMixin(Appli
                         const config = configs.find(c => c.id === configId);
                         if (config) {
                             config.adversaryId = data.uuid;
+                            config.adversaryTag = "";
                             await CriticalSettingsManager.saveConfigurations(configs);
                             this.render();
                         }
@@ -286,6 +301,12 @@ export class CriticalConfigurationModal extends HandlebarsApplicationMixin(Appli
                 state[configId].triggerType = triggerSelect.value;
             }
             
+            // Capture adversaryTag dropdown (for Adversary type without a chosen adversary)
+            const tagSelect = entry.querySelector(`select[name="config_${configId}.adversaryTag"]`);
+            if (tagSelect) {
+                state[configId].adversaryTag = tagSelect.value;
+            }
+            
             // Note: adversaryId is handled via drag-and-drop and saved immediately,
             // so we don't need to capture it here
         });
@@ -317,6 +338,14 @@ export class CriticalConfigurationModal extends HandlebarsApplicationMixin(Appli
                 const userSelect = entry.querySelector(`select[name="config_${configId}.userId"]`);
                 if (userSelect) {
                     userSelect.value = values.userId;
+                }
+            }
+            
+            // Restore adversaryTag dropdown, whose "Any tag" is an empty value
+            if (values.adversaryTag !== undefined) {
+                const tagSelect = entry.querySelector(`select[name="config_${configId}.adversaryTag"]`);
+                if (tagSelect) {
+                    tagSelect.value = values.adversaryTag;
                 }
             }
             
@@ -366,6 +395,8 @@ export class CriticalConfigurationModal extends HandlebarsApplicationMixin(Appli
                 target = game.users.get(entry.userId)?.name || entry.userId;
             } else if (type === "Adversary" && entry.adversaryId) {
                 target = entry.adversaryName || entry.adversaryId;
+            } else if (entry.adversaryTag) {
+                target = game.system.tagManager.getCategory("adversary")?.[entry.adversaryTag]?.label ?? entry.adversaryTag;
             }
             entryDesc = `${type} — ${target}`;
         }

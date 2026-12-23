@@ -28,6 +28,8 @@ export class CriticalConfiguration {
         this.triggerType = data.triggerType || "Action and Reaction";
         this.userId = data.userId || "all";
         this.adversaryId = data.adversaryId || null;
+        /** The slug of a Daggerheart tag. Narrows an entry for all adversaries, so it only counts without an adversaryId. */
+        this.adversaryTag = data.adversaryTag || "";
         this.isDefault = data.isDefault || false;
         this.createdAt = data.createdAt || Date.now();
         this.updatedAt = data.updatedAt || Date.now();
@@ -45,6 +47,7 @@ export class CriticalConfiguration {
             triggerType: this.triggerType,
             userId: this.userId,
             adversaryId: this.adversaryId,
+            adversaryTag: this.adversaryTag,
             isDefault: this.isDefault,
             createdAt: this.createdAt,
             updatedAt: this.updatedAt

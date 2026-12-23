@@ -5,6 +5,7 @@
 - [Fixed] A sound saved with volume 0 opens with volume 0, not 90.
 - [Fixed] Turning on Multi Sound renames the path field, not the Multi Sound switch.
 - [Added] A reroll that turns into a critical or a fumble plays its effect.
+- [Added] Adversary configurations can apply to every adversary with a chosen tag.
 
 # 0.3.0
 
