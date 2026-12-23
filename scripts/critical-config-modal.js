@@ -6,10 +6,9 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, SETTINGS } from "./constants.js";
+import { MODULE_ID } from "./constants.js";
 import { CriticalSettingsManager } from "./critical-settings-manager.js";
-import { CriticalConfiguration } from "./critical-data-model.js";
-import { ConfigurationValidator } from "./critical-validator.js";
+import { CriticalConfiguration, TRIGGER_TYPES } from "./critical-data-model.js";
 import { CritTextConfig } from "./crit-text-config.js";
 import { CritConfig } from "./crit-config.js";
 import { CritSoundConfig } from "./crit-sound-config.js";
@@ -60,6 +59,7 @@ export class CriticalConfigurationModal extends HandlebarsApplicationMixin(Appli
         // Resolve adversary names from UUIDs
         const configsWithNames = await Promise.all(configurations.map(async (c) => {
             const configData = c.toJSON();
+            configData.triggerTypes = Object.keys(TRIGGER_TYPES).filter(key => TRIGGER_TYPES[key].for.includes(c.type));
             
             // If it's an adversary type with an adversaryId, resolve the name
             if (configData.type === "Adversary" && configData.adversaryId && configData.adversaryId !== "all") {
@@ -156,18 +156,11 @@ export class CriticalConfigurationModal extends HandlebarsApplicationMixin(Appli
                     if (newType === "Player Character") {
                         config.adversaryId = "";
                         config.userId = config.userId || "all";
-                        // Reset trigger type if it was Fumble (Fumble is only valid for Adversary)
-                        if (config.triggerType === "Fumble") {
-                            config.triggerType = "Action and Reaction";
-                        }
                     } else {
                         config.userId = "";
                         config.adversaryId = config.adversaryId || "";
-                        // Reset trigger type if it was Level Up or Tag Team Open (only valid for Player Character)
-                        if (config.triggerType === "Level Up" || config.triggerType === "Tag Team Open") {
-                            config.triggerType = "Action and Reaction";
-                        }
                     }
+                    if (!TRIGGER_TYPES[config.triggerType]?.for.includes(newType)) config.triggerType = "Action and Reaction";
                 }
                 
                 await CriticalSettingsManager.saveConfigurations(configs);
@@ -460,15 +453,6 @@ export class CriticalConfigurationModal extends HandlebarsApplicationMixin(Appli
                     const staticName = CriticalSettingsManager.getDefaultName(config.id);
                     if (staticName) {
                         config.name = staticName;
-                    }
-                }
-                
-                // Validate (skip validation for defaults)
-                if (!config.isDefault) {
-                    const errors = ConfigurationValidator.validateConfiguration(config);
-                    if (errors.length > 0) {
-                        ui.notifications.error(`Validation failed for ${config.name}: ${errors.join(", ")}`);
-                        throw new Error(`Validation failed for ${config.name}`);
                     }
                 }
                 

@@ -6,6 +6,16 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
+/** Every trigger type: which kind of entry offers it, and the events it answers to. The keys are stored in worlds. */
+export const TRIGGER_TYPES = {
+    "Action and Reaction": { for: ["Player Character", "Adversary"], events: ["action", "reaction"] },
+    "Only Action": { for: ["Player Character", "Adversary"], events: ["action"] },
+    "Only Reaction": { for: ["Player Character", "Adversary"], events: ["reaction"] },
+    "Fumble": { for: ["Adversary"], events: ["fumble"] },
+    "Level Up": { for: ["Player Character"], events: ["levelup"] },
+    "Tag Team Open": { for: ["Player Character"], events: ["tagteamopen"] }
+};
+
 /**
  * Critical Configuration Data Model
  * Represents a single critical configuration entry
@@ -51,18 +61,10 @@ export class CriticalConfiguration {
     }
 
     /**
-     * Maps trigger type to system.roll.type values
+     * The events this entry's trigger type answers to
      * @returns {string[]}
      */
     getRollTypes() {
-        const mapping = {
-            "Action and Reaction": ["action", "reaction"],
-            "Only Action": ["action"],
-            "Only Reaction": ["reaction"],
-            "Fumble": ["fumble"],
-            "Level Up": ["levelup"], // Special trigger, not roll-based
-            "Tag Team Open": ["tagteamopen"] // Special trigger, monitors DH TagTeamRoll setting
-        };
-        return mapping[this.triggerType] || ["action", "reaction"];
+        return TRIGGER_TYPES[this.triggerType]?.events ?? ["action", "reaction"];
     }
 }

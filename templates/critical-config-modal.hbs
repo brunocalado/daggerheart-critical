@@ -108,17 +108,10 @@
                 <!-- Trigger Type -->
                 <div class="entry-field trigger-type-field">
                     <label>Trigger Type</label>
-                    <select name="config_{{config.id}}.triggerType" class="trigger-type-select" data-config-type="{{config.type}}">
-                        <option value="Action and Reaction" {{#if (eq config.triggerType "Action and Reaction")}}selected{{/if}}>Action and Reaction</option>
-                        <option value="Only Action" {{#if (eq config.triggerType "Only Action")}}selected{{/if}}>Only Action</option>
-                        <option value="Only Reaction" {{#if (eq config.triggerType "Only Reaction")}}selected{{/if}}>Only Reaction</option>
-                        {{#if (eq config.type "Adversary")}}
-                        <option value="Fumble" {{#if (eq config.triggerType "Fumble")}}selected{{/if}}>Fumble</option>
-                        {{/if}}
-                        {{#if (eq config.type "Player Character")}}
-                        <option value="Level Up" {{#if (eq config.triggerType "Level Up")}}selected{{/if}}>Level Up</option>
-                        <option value="Tag Team Open" {{#if (eq config.triggerType "Tag Team Open")}}selected{{/if}}>Tag Team Open</option>
-                        {{/if}}
+                    <select name="config_{{config.id}}.triggerType" class="trigger-type-select">
+                        {{#each config.triggerTypes as |triggerType|}}
+                        <option value="{{triggerType}}" {{#if (eq config.triggerType triggerType)}}selected{{/if}}>{{triggerType}}</option>
+                        {{/each}}
                     </select>
                 </div>
 
