@@ -1,6 +1,9 @@
 # Unreleased
 
 - [Breaking][Changed] Requires Daggerheart 2.14.1 or later.
+- [Fixed] A new adversary configuration opens and previews with the adversary defaults, not the player ones.
+- [Fixed] A sound saved with volume 0 opens with volume 0, not 90.
+- [Fixed] Turning on Multi Sound renames the path field, not the Multi Sound switch.
 
 # 0.3.0
 

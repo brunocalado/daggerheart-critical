@@ -1,8 +1,4 @@
 <div class="d-flex flex-column gap-2 dh-crit-sound-config">
-    {{#if configId}}
-    <input type="hidden" name="_configId" value="{{configId}}">
-    {{/if}}
-    
     <p class="notes"><i class="fas fa-info-circle"></i> Configure sound effects for critical hits.</p>
 
     <div class="form-group sound-enable-row">
@@ -39,14 +35,14 @@
         <div class="form-group">
             <label>Volume (%)</label>
             <div class="form-fields">
-                <input type="range" class="range-slider" name="volume" value="{{#if config.volume}}{{config.volume}}{{else}}90{{/if}}" min="0" max="100" step="5">
-                <span class="range-value">{{#if config.volume}}{{config.volume}}{{else}}90{{/if}}</span>
+                <input type="range" class="range-slider" name="volume" value="{{config.volume}}" min="0" max="100" step="5">
+                <span class="range-value">{{config.volume}}</span>
             </div>
         </div>
     </div>
 
     <div class="form-footer">
-        <button type="button" class="crit-preview-btn">
+        <button type="button" data-action="preview">
             <i class="fas fa-play"></i> Preview
         </button>
         <button type="submit">

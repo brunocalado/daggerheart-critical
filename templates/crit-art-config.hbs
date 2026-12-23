@@ -1,8 +1,4 @@
 <div class="d-flex flex-column gap-2 dh-crit-art-config">
-    {{#if configId}}
-    <input type="hidden" name="_configId" value="{{configId}}">
-    {{/if}}
-
     <p class="notes"><i class="fas fa-info-circle"></i> Configure artwork displayed behind the text for criticals.</p>
 
     <div class="form-group">
@@ -49,7 +45,7 @@
     <p class="notes"><i class="fas fa-info-circle"></i> The final overlay duration uses the highest value between the text and art durations.</p>
 
     <div class="form-footer">
-        <button type="button" class="crit-preview-btn">
+        <button type="button" data-action="preview">
             <i class="fas fa-play"></i> Preview
         </button>
         <button type="submit">

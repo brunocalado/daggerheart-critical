@@ -281,17 +281,6 @@ export class CriticalSettingsManager {
     }
 
     /**
-     * Gets settings for a specific configuration
-     * @param {string} configId
-     * @param {string} settingType - "text", "fx", "sound", or "art"
-     * @returns {Object}
-     */
-    static getConfigSettings(configId, settingType) {
-        const allSettings = game.settings.get(MODULE_ID, SETTINGS.entrySettings);
-        return allSettings[configId]?.[settingType] || null;
-    }
-
-    /**
      * What an entry plays: its own saved settings, or the world defaults of its side for the slots it never saved.
      * @param {string} configId
      * @param {"duality"|"adversary"} type
